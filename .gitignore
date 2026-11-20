@@ -31,3 +31,6 @@ pain_log_template.txt
 .venv-fresh/
 .venv-rebuild/
 .venv312/
+
+# MLflow local tracking data
+mlflow_data/
