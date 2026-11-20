@@ -19,7 +19,7 @@ FEATURES = [
 ]
 
 app = FastAPI(
-    title="AI381 Lab 2 Churn API",
+    title="AI381 Lab 3 Churn API",
     version="1.0.0",
 )
 

@@ -14,6 +14,21 @@ MODEL_NAME = "AI381_Churn_Model"
 LATENCY_BUDGET_MS = 50.0
 
 
+def evaluate_promotion(
+    champion_f1,
+    candidate_f1,
+    candidate_latency,
+    latency_budget=LATENCY_BUDGET_MS,
+):
+    if candidate_f1 <= champion_f1:
+        return False, "Candidate F1 is not better."
+
+    if candidate_latency > latency_budget:
+        return False, "Latency budget exceeded."
+
+    return True, "Promotion approved."
+
+
 def check_promotion(candidate_run_id):
     mlflow.set_tracking_uri(TRACKING_URI)
 
@@ -39,12 +54,14 @@ def check_promotion(candidate_run_id):
     print(f"Candidate P95 Latency: {candidate_latency:.3f} ms")
     print(f"Latency Budget: {LATENCY_BUDGET_MS:.3f} ms")
 
-    if candidate_f1 <= champion_f1:
-        print("PROMOTION BLOCKED: Candidate F1 is not better.")
-        return False
+    approved, reason = evaluate_promotion(
+        champion_f1,
+        candidate_f1,
+        candidate_latency,
+    )
 
-    if candidate_latency > LATENCY_BUDGET_MS:
-        print("PROMOTION BLOCKED: Latency budget exceeded.")
+    if not approved:
+        print(f"PROMOTION BLOCKED: {reason}")
         return False
 
     print("PROMOTION APPROVED")

@@ -105,7 +105,6 @@ def train_candidate(
     data_hash,
     params,
 ):
-
     model = create_pipeline(classifier)
 
     with mlflow.start_run(run_name=name):
@@ -253,6 +252,8 @@ def train_all_models():
 
     print("\n========== MODEL COMPARISON ==========")
     print(results_df.to_string(index=False))
+
+    return results
 
 
 if __name__ == "__main__":
