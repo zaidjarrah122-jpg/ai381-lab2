@@ -13,7 +13,6 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 TRACKING_URI = "http://127.0.0.1:5000"
 MODEL_NAME = "AI381_Churn_Model"
-LATENCY_BUDGET_MS = 50.0
 
 
 def get_git_commit():
@@ -24,13 +23,34 @@ def get_git_commit():
         text=True,
         check=True,
     )
+
     return result.stdout.strip()
 
 
 def promote_candidate(run_id):
     client = MlflowClient()
 
-    model_uri = f"runs:/{run_id}/churn_model"
+    run = client.get_run(run_id)
+
+    logged_models = client.search_logged_models(
+        experiment_ids=[run.info.experiment_id]
+    )
+
+    matching_models = [
+        model
+        for model in logged_models
+        if model.source_run_id == run_id
+    ]
+
+    if not matching_models:
+        raise RuntimeError(
+            f"No logged model found for run {run_id}"
+        )
+
+    model_id = matching_models[0].model_id
+    model_uri = f"models:/{model_id}"
+
+    print(f"Registering logged model: {model_id}")
 
     registered_model = mlflow.register_model(
         model_uri=model_uri,
@@ -87,6 +107,7 @@ def build_docker_image(run_id):
     )
 
     print(f"Docker image built: {image_tag}")
+
     return image_tag
 
 
@@ -97,6 +118,7 @@ def main():
     print("\n========== AI381 LAB 3 PIPELINE ==========\n")
 
     print("Step 1: Training candidate models...")
+
     results = train_all_models()
 
     if not results:
@@ -123,12 +145,15 @@ def main():
         return
 
     print("\nStep 3: Promoting candidate...")
+
     promote_candidate(candidate_run_id)
 
     print("\nStep 4: Exporting champion...")
+
     export_champion()
 
     print("\nStep 5: Building Docker image...")
+
     build_docker_image(candidate_run_id)
 
     print("\n========== PIPELINE COMPLETED ==========")

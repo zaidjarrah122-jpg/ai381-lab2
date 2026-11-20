@@ -34,3 +34,6 @@ pain_log_template.txt
 
 # MLflow local tracking data
 mlflow_data/
+
+# Local MLflow database
+mlflow.db
