@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: churn
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - gateway.yaml
+  - servicemonitor.yaml
+images:
+  - name: churn-api
+    newName: ghcr.io/zaidjarrah122-jpg/ai381-lab2
+    newTag: 913f96c9a98efa832fbded7acbb1ae78e9fd3f73

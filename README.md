@@ -160,3 +160,29 @@ Repository
 
 https://github.com/zaidjarrah122-jpg/ai381-lab2
 
+
+
+## Lab 5 - Kubernetes, GitOps and observability
+
+| Path | What it is |
+|---|---|
+| `deploy/base/` | Namespace (Pod Security `restricted`), Deployment (probes, requests/limits, non-root, read-only root FS), Service, HPA (2-6 pods at 60% CPU), Gateway + HTTPRoute, ServiceMonitor, `kustomization.yaml` (CI changes only `newTag`) |
+| `deploy/platform/gatewayclass.yaml` | Envoy Gateway class, applied once per cluster |
+| `deploy/argocd/application.yaml` | Argo CD app: keeps the `churn` namespace equal to `deploy/base` on `main` |
+| `.github/workflows/ci.yml` | `ci`: lint + tests on every PR; on `main` also build, Trivy scan, push to GHCR (full and short SHA) |
+| `.github/workflows/gitops-bump.yml` | After a green `ci` on `main`, writes the new short SHA into `kustomization.yaml` as one commit |
+| `monitoring/values.yaml` | kube-prometheus-stack settings |
+| `monitoring/dashboard.json` | Grafana dashboard: requests/s, p95 latency, error rate, prediction distribution |
+| `monitoring/slo-rules.yaml` | SLO: 99% of `/predict` succeed and p95 < 300 ms, with two alerts |
+| `loadtest/k6.js` | k6 load test (20 then 60 virtual users) |
+| `drift/drift_report.py`, `reports/drift_report.html` | Evidently drift report on deliberately shifted requests |
+| `COST.md` | AKS vs Azure Container Apps monthly estimate |
+
+The API now also exposes `GET /metrics` (Prometheus format): `http_requests_total`,
+`http_request_duration_seconds` and `churn_prediction_probability`.
+
+Request body (lowercase categories, as in the training data):
+
+```json
+{"tenure_months": 5, "monthly_fee": 89.9, "contract": "month-to-month", "internet_service": "fiber", "support_calls": 3}
+```
