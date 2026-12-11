@@ -11,4 +11,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/zaidjarrah122-jpg/ai381-lab2
-    newTag: 913f96c9a98efa832fbded7acbb1ae78e9fd3f73
+    newTag: 19e3528
