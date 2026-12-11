@@ -1,0 +1,33 @@
+# kube-prometheus-stack settings for a laptop (minikube)
+# helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n monitoring --create-namespace -f monitoring/values.yaml --wait
+
+grafana:
+  adminPassword: change-me-in-class     # local lab only, never reuse in real life
+  defaultDashboardsEnabled: false        # keep Grafana light: we build our own dashboard
+  persistence:
+    enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    # pick up ServiceMonitors and PrometheusRules labelled release: monitoring, in any namespace
+    serviceMonitorSelectorNilUsesHelmValues: true
+    ruleSelectorNilUsesHelmValues: true
+    serviceMonitorNamespaceSelector: {}
+    ruleNamespaceSelector: {}
+    resources:
+      requests: {cpu: 100m, memory: 400Mi}
+      limits: {memory: 1Gi}
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+
+# minikube does not expose these control-plane endpoints; turning them off avoids red "down" targets
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}

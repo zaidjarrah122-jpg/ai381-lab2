@@ -77,3 +77,21 @@ def test_prediction_is_deterministic():
         first.json()["churn_probability"]
         == second.json()["churn_probability"]
     )
+
+def test_metrics_endpoint_exposes_prometheus_metrics():
+    customer = {
+        "tenure_months": 12,
+        "monthly_fee": 50.0,
+        "contract": "month-to-month",
+        "internet_service": "fiber",
+        "support_calls": 2,
+    }
+    client.post("/predict", json=customer)
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    body = response.text
+    assert 'http_requests_total{method="POST",path="/predict",status="200"}' in body
+    assert "http_request_duration_seconds_bucket" in body
+    assert "churn_prediction_probability_bucket" in body
