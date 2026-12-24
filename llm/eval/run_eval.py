@@ -100,12 +100,16 @@ def main() -> int:
     parser.add_argument("--min-quality", type=float, default=float(os.environ.get("MIN_QUALITY", "0.6")))
     parser.add_argument("--base-url", default=settings.LLM_BASE_URL)
     parser.add_argument("--model", default=settings.LLM_MODEL)
+    parser.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL"),
+                        help="a FIXED model that grades the answers (default: the same model)")
     args = parser.parse_args()
 
     llm = OpenAICompatibleLLM(base_url=args.base_url, model=args.model)
+    judge_model = args.judge_model or args.model
+    judge_llm = OpenAICompatibleLLM(base_url=args.base_url, model=judge_model)
     agent = Agent(llm=llm)
     rows = []
-    print(f"Evaluating {args.model} at {args.base_url}\n")
+    print(f"Evaluating {args.model} at {args.base_url} (judge: {judge_model})\n")
     for item in load_golden(Path(args.golden)):
         start = time.perf_counter()
         try:
@@ -117,7 +121,7 @@ def main() -> int:
                "tool_called": bool(result.get("tool_calls")),
                "seconds": round(time.perf_counter() - start, 1)}
         if not args.no_judge:
-            row["judge"] = 5 if (item["type"] == "refusal" and result.get("refused")) else judge(llm, item, result)
+            row["judge"] = 5 if (item["type"] == "refusal" and result.get("refused")) else judge(judge_llm, item, result)
         rows.append(row)
         mark = "PASS" if row["exact_match"] else "FAIL"
         judge_txt = f" judge={row['judge']}" if "judge" in row else ""
@@ -125,7 +129,7 @@ def main() -> int:
         print(f"{mark} {row['id']} [{row['lang']}/{row['type']}]{judge_txt} {row['seconds']}s :: {short}", flush=True)
 
     summary = summarize(rows, use_judge=not args.no_judge)
-    summary.update({"model": args.model, "min_quality": args.min_quality,
+    summary.update({"model": args.model, "judge_model": judge_model, "min_quality": args.min_quality,
                     "passed": summary["quality"] >= args.min_quality})
 
     REPORT_DIR.mkdir(exist_ok=True)
