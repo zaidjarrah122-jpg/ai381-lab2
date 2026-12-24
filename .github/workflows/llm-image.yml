@@ -35,7 +35,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build (downloads the model into the image, a few minutes)
-        run: docker build -f llm/Dockerfile -t ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }} llm
+        run: docker build -f llm/Dockerfile --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }} llm
 
       - name: Smoke test the image at the cloud size (2 vCPU, 4 GiB)
         run: |
