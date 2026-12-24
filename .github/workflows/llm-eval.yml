@@ -14,7 +14,7 @@ permissions:
 
 env:
   MIN_QUALITY: "0.85"         # baseline in CI is 0.905 (qwen2.5:3b, CPU); fail a clear drop
-  LLM_MODEL: qwen2.5:3b
+  LLM_MODEL: qwen2.5:0.5b     # smaller, cheaper model
   JUDGE_MODEL: qwen2.5:3b     # the grader stays FIXED, even when the model under test changes
 
 jobs:
