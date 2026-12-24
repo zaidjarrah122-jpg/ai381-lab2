@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir fastapi==0.143.0 uvicorn==0.54.0 httpx==0.28.1 prometheus-client==0.26.0 \
+    && useradd --uid 10001 --create-home app
+COPY llm/__init__.py llm/gateway.py ./llm/
+USER 10001
+EXPOSE 8001
+CMD ["uvicorn", "llm.gateway:app", "--host", "0.0.0.0", "--port", "8001"]

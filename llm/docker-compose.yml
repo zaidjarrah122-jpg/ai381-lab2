@@ -1,0 +1,37 @@
+# Lab 6, Part 1: serve the model on your laptop.
+#   docker compose -f llm/docker-compose.yml up -d
+#   docker compose -f llm/docker-compose.yml logs -f model-pull   # wait for "success"
+# The model name comes from llm/.env (written by: python -m llm.choose_model).
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai381-ollama
+    volumes:
+      - ollama-models:/root/.ollama        # the model is downloaded once and kept
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h              # keep the model in memory between requests
+      OLLAMA_NUM_PARALLEL: "4"            # serve up to 4 requests at the same time
+    restart: unless-stopped
+
+  model-pull:                              # downloads the model, then exits
+    image: ollama/ollama:latest
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 3 && ollama pull ${LLM_MODEL:-qwen2.5:3b} && echo success"]
+    restart: "no"
+
+  gateway:                                 # your code always talks to this one, on port 8001
+    build:
+      context: ..
+      dockerfile: llm/Dockerfile.gateway
+    container_name: ai381-llm-gateway
+    depends_on: [ollama]
+    environment:
+      UPSTREAM_URL: http://ollama:11434/v1
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+volumes:
+  ollama-models:

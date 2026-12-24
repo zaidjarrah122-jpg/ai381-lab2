@@ -1,0 +1,14 @@
+# Lab 6, Part 7: let Prometheus (inside minikube) scrape the LLM gateway on your laptop.
+#   helm upgrade monitoring prometheus-community/kube-prometheus-stack -n monitoring \
+#     -f monitoring/values.yaml -f monitoring/values-llm.yaml --wait
+# From inside minikube the laptop is host.minikube.internal; the gateway listens on port 8001.
+prometheus:
+  prometheusSpec:
+    additionalScrapeConfigs:
+      - job_name: llm-gateway
+        scrape_interval: 15s
+        metrics_path: /metrics
+        static_configs:
+          - targets: ["host.minikube.internal:8001"]
+            labels:
+              service: llm-gateway

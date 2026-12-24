@@ -1,0 +1,63 @@
+name: llm-image
+# Lab 6, Part 2, Option B: build the LLM server image (Ollama + qwen2.5:3b baked in)
+# and push it to GHCR. No cloud account needed.
+#   gh workflow run llm-image.yml && gh run watch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["llm/Dockerfile"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set image name
+        id: image
+        shell: bash
+        run: |
+          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-llm" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (downloads the model into the image, a few minutes)
+        run: docker build -f llm/Dockerfile -t ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }} llm
+
+      - name: Smoke test the image at the cloud size (2 vCPU, 4 GiB)
+        run: |
+          docker run -d --name llm --cpus 2 --memory 4g -p 11434:11434 ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
+          for i in $(seq 1 60); do curl -fsS localhost:11434/v1/models && break; sleep 5; done
+          docker rm -f llm
+
+      - name: Push
+        run: |
+          docker tag ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }} ${{ steps.image.outputs.name }}:latest
+          docker push ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
+          docker push ${{ steps.image.outputs.name }}:latest
+
+      - name: Summary
+        run: |
+          {
+            echo "## LLM server image"
+            echo ""
+            echo "Image: \`${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}\`"
+            echo ""
+            echo "Run it at the cloud size:"
+            echo '```bash'
+            echo "docker run -d --name ai381-llm --cpus 2 --memory 4g -p 8003:11434 ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
