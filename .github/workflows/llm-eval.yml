@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  MIN_QUALITY: "0.6"          # your threshold (see the eval report)
+  MIN_QUALITY: "0.85"         # baseline in CI is 0.905 (qwen2.5:3b, CPU); fail a clear drop
   LLM_MODEL: qwen2.5:3b
 
 jobs:
