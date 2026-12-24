@@ -1,0 +1,11 @@
+# Add this file on a laptop with an NVIDIA GPU:
+#   docker compose -f llm/docker-compose.yml -f llm/docker-compose.gpu.yml up -d
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

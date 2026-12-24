@@ -38,3 +38,29 @@ Assumption: traffic for 8 hours on 22 working days (633,600 active seconds) and 
 1. **Container Apps wins** for this lab-sized model with bursty or daytime-only traffic: it scales to zero, so you pay almost nothing while idle, and there is no cluster to patch; the price is a cold start of a few seconds after idle periods.
 2. **AKS wins** when traffic is steady around the clock, or when several services share the cluster, because then the fixed node cost is split and you get full control (Argo CD, HPA tuning, network policies, GPUs, our own Prometheus and Grafana).
 3. The break-even is roughly when the Container Apps replicas would be busy most of the day: at about 2 replicas running 24/7 its bill approaches the price of two B2s nodes, and from there AKS is the cheaper and more flexible choice.
+
+---
+
+# Lab 6: serving the LLM
+
+Model: **qwen2.5:3b** (chosen by `python -m llm.choose_model`, CPU).
+Benchmark: `python -m llm.benchmark`, streaming, 128 output tokens, concurrency 1 and 4.
+
+> Fill the `TODO` cells with the numbers your own benchmark printed.
+
+| Run | Hardware | Concurrency | TTFT (s) | tok/s per request | total tok/s | Cost per 1M tokens (USD) |
+|---|---|---|---|---|---|---|
+| Laptop (Part 1) | my laptop CPU, Docker Desktop | 1 | TODO | TODO | TODO | (laptop: no hourly price) |
+| Laptop (Part 1) | my laptop CPU, Docker Desktop | 4 | TODO | TODO | TODO | (laptop: no hourly price) |
+| Cloud size (Part 2, Option B) | 2 vCPU, 4 GiB (`--cpus 2 --memory 4g`) | 1 | TODO | TODO | TODO | TODO |
+| Cloud size (Part 2, Option B) | 2 vCPU, 4 GiB | 4 | TODO | TODO | TODO | TODO |
+
+Price used: **0.216 USD per hour**, Azure Container Apps, 2 vCPU and 4 GiB while running.
+Cost per 1M tokens = 0.216 / (total tok/s x 3600) x 1,000,000.
+
+Cold start of the cloud-size container: **TODO seconds** (time until `/v1/models` answers).
+Scale to zero costs nothing while idle, but the first request after idle waits this long.
+
+**When a hosted API is cheaper:** a hosted model API charges per token and has no idle cost, so it wins
+for low or bursty traffic and for quality: running our own 2 vCPU server only pays off with steady,
+high volume, or when the data must not leave our own infrastructure.
