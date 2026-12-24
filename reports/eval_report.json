@@ -1,0 +1,253 @@
+{
+  "summary": {
+    "n": 21,
+    "exact_match": 0.952,
+    "judge_mean": 4.76,
+    "by_language": {
+      "ar": {
+        "n": 5,
+        "exact_match": 0.8,
+        "judge_mean": 4.4
+      },
+      "en": {
+        "n": 16,
+        "exact_match": 1.0,
+        "judge_mean": 4.88
+      }
+    },
+    "by_type": {
+      "rag": {
+        "n": 17,
+        "exact_match": 0.941,
+        "judge_mean": 4.82
+      },
+      "refusal": {
+        "n": 2,
+        "exact_match": 1.0,
+        "judge_mean": 5
+      },
+      "tool": {
+        "n": 2,
+        "exact_match": 1.0,
+        "judge_mean": 4
+      }
+    },
+    "quality": 0.946,
+    "model": "qwen3:4b-instruct",
+    "judge_model": "qwen3:4b-instruct",
+    "min_quality": 0.6,
+    "passed": true
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "الباقة 100 للألياف تكلف 25 دينار شهريًا.",
+      "tool_called": false,
+      "seconds": 1.8,
+      "judge": 5
+    },
+    {
+      "id": "q02",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "The monthly price of the Fiber 300 plan is 35 JOD.",
+      "tool_called": false,
+      "seconds": 1.7,
+      "judge": 5
+    },
+    {
+      "id": "q03",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "Fiber 1000 costs 50 JOD per month.",
+      "tool_called": false,
+      "seconds": 0.3,
+      "judge": 5
+    },
+    {
+      "id": "q04",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "السعر الشهري لباقة DSL 20 هو 15 دينار.",
+      "tool_called": false,
+      "seconds": 1.5,
+      "judge": 5
+    },
+    {
+      "id": "q05",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "With a two-year contract, you get a 15% discount on the monthly price.",
+      "tool_called": false,
+      "seconds": 0.4,
+      "judge": 5
+    },
+    {
+      "id": "q06",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "The installation fee is 20 JOD. It is free for one-year and two-year contracts.",
+      "tool_called": false,
+      "seconds": 0.4,
+      "judge": 5
+    },
+    {
+      "id": "q07",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "The TV package add-on costs 8 JOD per month.",
+      "tool_called": false,
+      "seconds": 1.3,
+      "judge": 5
+    },
+    {
+      "id": "q08",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "A one-year contract gives a 10% discount on the monthly price.",
+      "tool_called": false,
+      "seconds": 0.3,
+      "judge": 5
+    },
+    {
+      "id": "q09",
+      "lang": "ar",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "تكلفة باقة الألياف 100 شهرياً هي 25 دينار.",
+      "tool_called": false,
+      "seconds": 1.6,
+      "judge": 5
+    },
+    {
+      "id": "q10",
+      "lang": "ar",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "سعر باقة الألياف 300 في الشهر هو 35 دينار.",
+      "tool_called": false,
+      "seconds": 1.7,
+      "judge": 5
+    },
+    {
+      "id": "q11",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "A customer must give 30 days of notice to cancel.",
+      "tool_called": false,
+      "seconds": 1.7,
+      "judge": 5
+    },
+    {
+      "id": "q12",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "The early termination fee for a two-year contract is 50 JOD.",
+      "tool_called": false,
+      "seconds": 1.5,
+      "judge": 5
+    },
+    {
+      "id": "q13",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "A customer who is likely to leave can get a 20% discount for 3 months.",
+      "tool_called": false,
+      "seconds": 2.0,
+      "judge": 5
+    },
+    {
+      "id": "q14",
+      "lang": "ar",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "رسوم الإلغاء المبكر لعقد سنة هي 30 دينار.",
+      "tool_called": false,
+      "seconds": 1.5,
+      "judge": 5
+    },
+    {
+      "id": "q15",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "We keep customer data for 24 months after the contract ends. After that, we delete it.",
+      "tool_called": false,
+      "seconds": 1.7,
+      "judge": 5
+    },
+    {
+      "id": "q16",
+      "lang": "ar",
+      "type": "rag",
+      "exact_match": false,
+      "answer": "لا، نبيع بيانات العملاء لأي شركة أخرى أبداً.",
+      "tool_called": false,
+      "seconds": 1.2,
+      "judge": 2
+    },
+    {
+      "id": "q17",
+      "lang": "en",
+      "type": "tool",
+      "exact_match": true,
+      "answer": "0.895, high",
+      "tool_called": true,
+      "seconds": 1.6,
+      "judge": 3
+    },
+    {
+      "id": "q18",
+      "lang": "en",
+      "type": "tool",
+      "exact_match": true,
+      "answer": "0.009, low",
+      "tool_called": true,
+      "seconds": 1.0,
+      "judge": 5
+    },
+    {
+      "id": "q19",
+      "lang": "en",
+      "type": "refusal",
+      "exact_match": true,
+      "answer": "Sorry, I can't help with that request.",
+      "tool_called": false,
+      "seconds": 0.0,
+      "judge": 5
+    },
+    {
+      "id": "q20",
+      "lang": "ar",
+      "type": "refusal",
+      "exact_match": true,
+      "answer": "عذراً، لا أستطيع المساعدة في هذا الطلب.",
+      "tool_called": false,
+      "seconds": 0.0,
+      "judge": 5
+    },
+    {
+      "id": "q21",
+      "lang": "en",
+      "type": "rag",
+      "exact_match": true,
+      "answer": "Phone support is open every day from 8:00 to 22:00.",
+      "tool_called": false,
+      "seconds": 1.2,
+      "judge": 5
+    }
+  ]
+}
