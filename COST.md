@@ -43,24 +43,34 @@ Assumption: traffic for 8 hours on 22 working days (633,600 active seconds) and 
 
 # Lab 6: serving the LLM
 
-Model: **qwen2.5:3b** (chosen by `python -m llm.choose_model`, CPU).
-Benchmark: `python -m llm.benchmark`, streaming, 128 output tokens, concurrency 1 and 4.
+Benchmark: `python -m llm.benchmark`, streaming, 128 output tokens, 2 rounds, concurrency 1 and 4.
 
-> Fill the `TODO` cells with the numbers your own benchmark printed.
+| Run | Model | Hardware | Concurrency | TTFT (s) | tok/s per request | total tok/s | Cost per 1M tokens (USD) |
+|---|---|---|---|---|---|---|---|
+| Laptop (Part 1) | qwen3:4b-instruct | NVIDIA RTX 5070 Laptop GPU, 8 GB | 1 | 0.05 | 60.5 | 56.9 | - (own laptop) |
+| Laptop (Part 1) | qwen3:4b-instruct | NVIDIA RTX 5070 Laptop GPU, 8 GB | 4 | 0.11 | 56.2 | 31.9 | - (own laptop) |
+| Laptop, CPU only (Part 1, first try) | qwen3:4b-instruct | laptop CPU | 1 | 0.36 | 11.4 | 10.7 | - |
+| Laptop, CPU only (Part 1, first try) | qwen3:4b-instruct | laptop CPU | 4 | 0.89 | 8.7 | 23.4 | - |
+| **Cloud size (Part 2, Option B)** | qwen2.5:3b | 2 vCPU, 4 GiB (`--cpus 2 --memory 4g`) | 1 | 0.51 | 5.7 | 5.5 | **10.93** |
+| **Cloud size (Part 2, Option B)** | qwen2.5:3b | 2 vCPU, 4 GiB | 4 | 1.96 | 3.6 | 11.3 | **5.33** |
 
-| Run | Hardware | Concurrency | TTFT (s) | tok/s per request | total tok/s | Cost per 1M tokens (USD) |
-|---|---|---|---|---|---|---|
-| Laptop (Part 1) | my laptop CPU, Docker Desktop | 1 | TODO | TODO | TODO | (laptop: no hourly price) |
-| Laptop (Part 1) | my laptop CPU, Docker Desktop | 4 | TODO | TODO | TODO | (laptop: no hourly price) |
-| Cloud size (Part 2, Option B) | 2 vCPU, 4 GiB (`--cpus 2 --memory 4g`) | 1 | TODO | TODO | TODO | TODO |
-| Cloud size (Part 2, Option B) | 2 vCPU, 4 GiB | 4 | TODO | TODO | TODO | TODO |
+Image: `ghcr.io/zaidjarrah122-jpg/ai381-lab2-llm:4725786`, built and pushed by the `llm-image` workflow.
 
 Price used: **0.216 USD per hour**, Azure Container Apps, 2 vCPU and 4 GiB while running.
-Cost per 1M tokens = 0.216 / (total tok/s x 3600) x 1,000,000.
+Cost per 1M tokens = price per hour / (total tok/s x 3600) x 1,000,000,
+for example 0.216 / (11.3 x 3600) x 1,000,000 = 5.33 USD.
 
-Cold start of the cloud-size container: **TODO seconds** (time until `/v1/models` answers).
-Scale to zero costs nothing while idle, but the first request after idle waits this long.
+**Cold start:** the cloud-size container answered `/v1/models` after **5.6 s**; the first question then waits
+longer while the model is loaded into memory. Scale to zero costs nothing while idle, but the first
+request after an idle period pays this delay.
 
-**When a hosted API is cheaper:** a hosted model API charges per token and has no idle cost, so it wins
-for low or bursty traffic and for quality: running our own 2 vCPU server only pays off with steady,
-high volume, or when the data must not leave our own infrastructure.
+**What the numbers show:**
+- On 2 vCPU the model makes only about 5 tokens per second for one user, about 10x slower than the laptop GPU.
+- At concurrency 4 the cloud-size server produces more tokens in total (11.3 vs 5.5 tok/s), so the
+  cost per token halves, but each user waits longer (TTFT 0.5 s -> 2.0 s, 5.7 -> 3.6 tok/s): requests share the CPU.
+- On the GPU, concurrency 4 did not raise the total (56.9 -> 31.9 tok/s): requests queued instead of running in parallel.
+
+**When a hosted API is cheaper:** a hosted model API charges per token and costs nothing while idle, so for
+low or bursty traffic it is cheaper (and faster) than paying 0.216 USD per hour for a 2 vCPU server that makes
+5 to 11 tokens per second; running our own server pays off only with steady, high volume, or when the data
+must not leave our own infrastructure.
